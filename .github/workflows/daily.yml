@@ -1,0 +1,41 @@
+name: RutaCartero diario
+on:
+  schedule:
+    - cron: '17 10 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publicar a las 09:00 de Buenos Aires'
+        type: boolean
+        default: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: rutacartero-daily
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-liberation
+          npm ci --ignore-scripts
+      - name: Generate and optionally schedule
+        env:
+          PUBLISH_ENABLED: ${{ github.event_name == 'schedule' || inputs.publish == true }}
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+        run: npm run generate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rutacartero-${{ github.run_id }}
+          path: build/
+          retention-days: 7
+
+

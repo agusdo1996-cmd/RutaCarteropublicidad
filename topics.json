@@ -1,0 +1,138 @@
+[
+  {
+    "key": "ausentes",
+    "heads": [
+      "¡Toc, toc!",
+      "Nadie responde",
+      "Marcá ausente",
+      "Reencolá la parada",
+      "Seguimos el reparto"
+    ],
+    "badge": "AUSENTE",
+    "rows": [
+      "Parada 1 · Entregada",
+      "Parada 2 · Ausente",
+      "Parada 3 · Pendiente"
+    ],
+    "action": "Revisar estados",
+    "result": "Ausentes pendientes",
+    "map": false,
+    "phrases": [
+      "Llegaste a entregar el paquete y no responde nadie.",
+      "Todavía te quedan entregas por hacer.",
+      "Marcá la parada como ausente en la app.",
+      "Después, reencolá los ausentes para volver a intentarlo.",
+      "RutaCartero, enlace en el perfil."
+    ],
+    "caps": [
+      "Una entrega sin respuesta.",
+      "El reparto tiene que seguir.",
+      "Registrá el estado de la parada.",
+      "Volvé a dejarla pendiente.",
+      "Conseguí la app en el perfil."
+    ],
+    "benefit": "registrar ausentes y volver a ponerlos pendientes"
+  },
+  {
+    "key": "mapa",
+    "heads": [
+      "¡Otra vuelta!",
+      "Ruta enredada",
+      "Cargá las paradas",
+      "Optimizá la ruta",
+      "Misión cumplida"
+    ],
+    "badge": "DESVÍO",
+    "rows": [
+      "Parada 1 · Pendiente",
+      "Parada 2 · Pendiente",
+      "Parada 3 · Pendiente"
+    ],
+    "action": "Cargar paradas",
+    "result": "Ruta organizada",
+    "map": true,
+    "phrases": [
+      "Saliste a repartir y ya repetiste la cuadra.",
+      "¡Parece que la calle te conoce!",
+      "Cargá tus paradas en RutaCartero.",
+      "Optimizá el recorrido y consultá el mapa.",
+      "RutaCartero, enlace en el perfil."
+    ],
+    "caps": [
+      "Otra vez por la misma cuadra.",
+      "Las entregas se acumulan.",
+      "Cargá las paradas en la app.",
+      "Consultá el recorrido en el mapa.",
+      "Conseguí la app en el perfil."
+    ],
+    "benefit": "cargar paradas y optimizar recorridos"
+  },
+  {
+    "key": "ocr",
+    "heads": [
+      "¿Todo a mano?",
+      "¡Cuántas etiquetas!",
+      "Escaneá la etiqueta",
+      "Revisá los datos",
+      "Seguimos repartiendo"
+    ],
+    "badge": "ETIQUETAS",
+    "rows": [
+      "Etiqueta del paquete",
+      "Dirección detectada",
+      "Revisar datos"
+    ],
+    "action": "Leer con cámara",
+    "result": "Datos revisados",
+    "map": false,
+    "phrases": [
+      "Tenés varias etiquetas y poco tiempo para cargarlas.",
+      "Una por una, se hace larga la mañana.",
+      "Escaneá la etiqueta con la cámara de la app.",
+      "Revisá la dirección antes de agregar la parada.",
+      "RutaCartero, enlace en el perfil."
+    ],
+    "caps": [
+      "Muchas etiquetas por cargar.",
+      "El reloj sigue corriendo.",
+      "Usá la lectura de etiquetas.",
+      "Confirmá la dirección detectada.",
+      "Conseguí la app en el perfil."
+    ],
+    "benefit": "leer etiquetas con la cámara y revisar direcciones"
+  },
+  {
+    "key": "estado",
+    "heads": [
+      "¿Ya lo entregué?",
+      "¡Qué confusión!",
+      "Revisá la parada",
+      "Marcá entregada",
+      "Todo en orden"
+    ],
+    "badge": "¿ENTREGADO?",
+    "rows": [
+      "Parada 1 · Entregada",
+      "Parada 2 · Pendiente",
+      "Parada 3 · Pendiente"
+    ],
+    "action": "Revisar estados",
+    "result": "Parada entregada",
+    "map": false,
+    "phrases": [
+      "Terminaste una entrega y ya viene la siguiente.",
+      "¿Cuál era la que acababas de entregar?",
+      "Revisá las paradas desde RutaCartero.",
+      "Marcá la entrega y seguí con la próxima.",
+      "RutaCartero, enlace en el perfil."
+    ],
+    "caps": [
+      "Una entrega tras otra.",
+      "Conviene registrar cada estado.",
+      "Consultá tus paradas.",
+      "Marcá la entrega realizada.",
+      "Conseguí la app en el perfil."
+    ],
+    "benefit": "registrar estados y seguir las entregas"
+  }
+]
