@@ -2,3 +2,7 @@ name = "rutacartero-meta-oauth"
 main = "worker.mjs"
 compatibility_date = "2026-12-28"
 workers_dev = true
+
+[[kv_namespaces]]
+binding = "TOKEN_STORE"
+id = "1d6ee77f6db94ae186dbc84310f56a28"
