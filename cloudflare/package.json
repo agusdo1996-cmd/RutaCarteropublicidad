@@ -1,0 +1,8 @@
+{
+  "name": "rutacartero-meta-oauth-worker",
+  "private": true,
+  "scripts": {
+    "deploy": "npx wrangler deploy",
+    "preview": "npx wrangler dev"
+  }
+}
