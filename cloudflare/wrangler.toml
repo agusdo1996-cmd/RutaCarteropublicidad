@@ -6,3 +6,8 @@ workers_dev = true
 [[kv_namespaces]]
 binding = "TOKEN_STORE"
 id = "1d6ee77f6db94ae186dbc84310f56a28"
+
+[vars]
+META_APP_ID = "2631978047326395"
+META_CONFIG_ID = "2262310184707861"
+PUBLIC_BASE_URL = "https://rutacarteropublicidad.rutacartero.workers.dev"

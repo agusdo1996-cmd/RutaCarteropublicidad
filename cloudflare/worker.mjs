@@ -1,6 +1,6 @@
 const TOKEN_KEY = "instagram:rutacartero:token";
 const STATE_COOKIE = "rc_oauth_state";
-const SCOPES = "instagram_business_basic,instagram_business_content_publishing";
+const GRAPH_API_VERSION = "v27.0";
 
 function response(body, status = 200, headers = {}) {
   return new Response(body, { status, headers: { "cache-control": "no-store", ...headers } });
@@ -27,30 +27,36 @@ function redirectUri(env) {
 }
 
 async function exchangeCode(code, env) {
-  const form = new URLSearchParams({
+  const exchangeUrl = new URL(`https://graph.facebook.com/${GRAPH_API_VERSION}/oauth/access_token`);
+  exchangeUrl.search = new URLSearchParams({
     client_id: env.META_APP_ID,
     client_secret: env.META_APP_SECRET,
-    grant_type: "authorization_code",
-    redirect_uri: redirectUri(env),
     code
   });
-  const result = await fetch("https://api.instagram.com/oauth/access_token", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: form
-  });
+  const result = await fetch(exchangeUrl);
   const data = await result.json();
-  if (!result.ok || !data.access_token) throw new Error(data.error_message || "Instagram no devolvió un token.");
-  const longUrl = new URL("https://graph.instagram.com/access_token");
-  longUrl.search = new URLSearchParams({
-    grant_type: "ig_exchange_token",
-    client_secret: env.META_APP_SECRET,
-    access_token: data.access_token
-  }).toString();
-  const longResult = await fetch(longUrl);
-  const longData = await longResult.json();
-  if (!longResult.ok || !longData.access_token) throw new Error(longData.error?.message || "No se pudo extender el token.");
-  return { access_token: longData.access_token, token_type: longData.token_type || "bearer", expires_in: Number(longData.expires_in || 0), created_at: Date.now() };
+  if (!result.ok || !data.access_token) throw new Error(data.error?.message || data.error_message || "Meta no devolvió un token.");
+  const token = {
+    access_token: data.access_token,
+    token_type: data.token_type || "bearer",
+    expires_in: Number(data.expires_in || 0),
+    created_at: Date.now(),
+    config_id: env.META_CONFIG_ID
+  };
+  const graphUrl = new URL(`https://graph.facebook.com/${GRAPH_API_VERSION}/me`);
+  graphUrl.search = new URLSearchParams({ fields: "client_business_id", access_token: token.access_token });
+  const businessResult = await fetch(graphUrl);
+  const businessData = await businessResult.json();
+  if (!businessResult.ok) throw new Error(businessData.error?.message || "No se pudo leer el portfolio de Meta.");
+
+  const accountsUrl = new URL(`https://graph.facebook.com/${GRAPH_API_VERSION}/me/assigned_instagram_accounts`);
+  accountsUrl.search = new URLSearchParams({ fields: "id,username", access_token: token.access_token });
+  const accountsResult = await fetch(accountsUrl);
+  const accountsData = await accountsResult.json();
+  if (!accountsResult.ok) throw new Error(accountsData.error?.message || "No se pudieron leer las cuentas de Instagram compartidas.");
+  if (!Array.isArray(accountsData.data) || accountsData.data.length === 0) throw new Error("Meta no compartió ninguna cuenta profesional de Instagram con la aplicación.");
+
+  return { ...token, client_business_id: businessData.client_business_id || "", instagram_accounts: accountsData.data };
 }
 
 export default {
@@ -59,10 +65,10 @@ export default {
     if (request.method === "GET" && url.pathname === "/health") return json({ ok: true, service: "rutacartero-meta-oauth" });
 
     if (request.method === "GET" && url.pathname === "/auth/instagram/start") {
-      if (!env.META_APP_ID || !env.PUBLIC_BASE_URL) return json({ error: "Falta configurar META_APP_ID o PUBLIC_BASE_URL." }, 503);
+      if (!env.META_APP_ID || !env.META_CONFIG_ID || !env.PUBLIC_BASE_URL) return json({ error: "Falta configurar META_APP_ID, META_CONFIG_ID o PUBLIC_BASE_URL." }, 503);
       const state = crypto.randomUUID() + crypto.randomUUID();
-      const auth = new URL("https://www.instagram.com/oauth/authorize");
-      auth.search = new URLSearchParams({ client_id: env.META_APP_ID, redirect_uri: redirectUri(env), response_type: "code", scope: SCOPES, state }).toString();
+      const auth = new URL("https://www.facebook.com/dialog/oauth");
+      auth.search = new URLSearchParams({ client_id: env.META_APP_ID, config_id: env.META_CONFIG_ID, redirect_uri: redirectUri(env), response_type: "code", override_default_response_type: "true", display: "popup", prompt: "login", state }).toString();
       return response(null, 302, { location: auth.toString(), "set-cookie": `${STATE_COOKIE}=${encodeURIComponent(state)}; Path=/auth/instagram; HttpOnly; Secure; SameSite=Lax; Max-Age=600` });
     }
 
@@ -72,10 +78,11 @@ export default {
       const code = url.searchParams.get("code") || "";
       if (!state || !constantTimeEqual(state, expected)) return response("La autorización no coincide con la sesión iniciada. Volvé a empezar desde /auth/instagram/start.", 400);
       if (url.searchParams.has("error")) return response("Instagram no autorizó la conexión. Volvé a iniciar el proceso desde RutaCartero Studio.", 400);
-      if (!code || !env.META_APP_SECRET || !env.TOKEN_STORE) return response("Falta el código o la configuración segura del Worker.", 503);
+      if (!code || !env.META_APP_ID || !env.META_APP_SECRET || !env.META_CONFIG_ID || !env.TOKEN_STORE) return response("Falta el código o la configuración segura del Worker.", 503);
       try {
         const token = await exchangeCode(code, env);
-        await env.TOKEN_STORE.put(TOKEN_KEY, JSON.stringify(token), { expirationTtl: Math.max(token.expires_in || 5184000, 3600) });
+        const options = token.expires_in > 0 ? { expirationTtl: Math.max(token.expires_in, 3600) } : {};
+        await env.TOKEN_STORE.put(TOKEN_KEY, JSON.stringify(token), options);
         return response("Instagram quedó conectado con RutaCartero Studio. Podés cerrar esta pestaña.", 200, { "content-type": "text/plain; charset=utf-8", "set-cookie": `${STATE_COOKIE}=; Path=/auth/instagram; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
       } catch (error) {
         return response(`No se pudo terminar la conexión con Instagram: ${String(error.message || "error de autorización").slice(0, 300)}`, 502);
