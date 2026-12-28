@@ -55,33 +55,19 @@ async function render(topic,date,research){
  return out;
 }
 async function publish(file,date,caption){
- const key=process.env.UPLOAD_POST_API_KEY;if(!key)throw Error('Missing UPLOAD_POST_API_KEY');
- const headers={Authorization:'Apikey '+key};
- const r=await fetch('https://api.upload-post.com/api/uploadposts/users/default',{headers,signal:AbortSignal.timeout(20000)});
- if(!r.ok)throw Error('Profile read failed '+r.status);
- const data=await r.json(),p=data.profile||data;const accounts=p.social_accounts||{};
- for(const [network,handle] of Object.entries({instagram:'rutacartero',tiktok:'rutacartero1',x:'rutacartero'})){
-   const a=accounts[network];if(!a||a.reauth_required||String(a.handle).toLowerCase()!==handle)throw Error('Account mismatch: '+network);
- }
- const now=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Argentina/Buenos_Aires',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
- if(now>='08:55')throw Error('Too late to schedule 09:00 safely');
- const form=new FormData();form.append('user','default');for(const n of ['instagram','tiktok','x'])form.append('platform[]',n);
+ const key=process.env.ACTION_API_KEY;if(!key)throw Error('Falta el secreto ACTION_API_KEY');
+ const endpoint=(process.env.META_WORKER_URL||'https://rutacarteropublicidad.rutacartero.workers.dev')+'/api/instagram/publish';
+ const form=new FormData();
+ form.append('caption',caption);
  form.append('video',new Blob([fs.readFileSync(file)],{type:'video/mp4'}),path.basename(file));
- form.append('title',caption);form.append('description',caption);
- for(const n of ['instagram','tiktok','x'])form.append(n+'_title',caption);
- form.append('scheduled_date',date+'T09:00:00');form.append('timezone','America/Argentina/Buenos_Aires');
- form.append('async_upload','true');form.append('external_id','rutacartero-'+date);
- const result=await fetch('https://api.upload-post.com/api/upload',{method:'POST',headers:{...headers,'Idempotency-Key':'rutacartero-'+date},body:form,signal:AbortSignal.timeout(120000)});
- const body=await result.json();if(!result.ok)throw Error('Upload failed '+result.status+' '+JSON.stringify(body).slice(0,600));
- fs.writeFileSync('build/upload-response.json',JSON.stringify(body,null,2));
- const id=body.job_id||body.request_id;if(!id)throw Error('No job id; check Upload-Post before retrying');
- console.log('Scheduled job '+id);
- const st=await fetch('https://api.upload-post.com/api/uploadposts/status?'+(body.job_id?'job_id=':'request_id=')+encodeURIComponent(id),{headers,signal:AbortSignal.timeout(20000)});
- fs.writeFileSync('build/upload-status.json',await st.text());
- if(!st.ok)throw Error('Status check failed; check job '+id);
+ const result=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+key},body:form,signal:AbortSignal.timeout(120000)});
+ let body;try{body=await result.json()}catch{throw Error('Meta devolvió una respuesta que no se pudo leer.');}
+ if(!result.ok||!body.ok)throw Error('Publicación en Instagram fallida ('+result.status+'): '+String(body.error||'sin detalle').slice(0,300));
+ fs.writeFileSync('build/instagram-publication.json',JSON.stringify({date,account:body.account,media_id:body.media_id,permalink:body.permalink||''},null,2));
+ console.log('Publicado en @'+body.account+(body.permalink?' '+body.permalink:''));
 }
 (async()=>{
- if(process.env.PUBLISH_ENABLED==='true'&&!process.env.UPLOAD_POST_API_KEY)throw Error('Falta el secreto UPLOAD_POST_API_KEY');
+ if(process.env.PUBLISH_ENABLED==='true'&&!process.env.ACTION_API_KEY)throw Error('Falta el secreto ACTION_API_KEY');
  const date=localDate(),day=Math.floor(Date.parse(date+'T00:00:00Z')/86400000);
  const topic=topics[day%topics.length],research=await trend(date);
  const caption='RutaCartero es una app para carteros, repartidores y cadetes. Te ayuda a '+topic.benefit+'. Conseguí la app en el enlace del perfil. #RutaCartero #Reparto #Logística';

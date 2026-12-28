@@ -1,0 +1,51 @@
+name: Publicar Reel diario de RutaCartero
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+      timezone: "America/Argentina/Buenos_Aires"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publicar el Reel en Instagram ahora
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rutacartero-instagram-daily
+  cancel-in-progress: false
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ACTION_API_KEY: ${{ secrets.ACTION_API_KEY }}
+      PUBLISH_ENABLED: ${{ github.event_name == 'schedule' || inputs.publish }}
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Generar video y publicar en Instagram
+        run: npm run generate
+      - name: Guardar video y resultado
+        if: always() && hashFiles('build/RutaCartero-*.mp4') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: rutacartero-reel-${{ github.run_number }}
+          path: |
+            build/RutaCartero-*.mp4
+            build/brief.json
+            build/instagram-publication.json
+          if-no-files-found: ignore
+          retention-days: 14
