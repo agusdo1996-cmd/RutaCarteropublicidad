@@ -1,4 +1,4 @@
-name = "rutacartero-meta-oauth"
+name = "rutacarteropublicidad"
 main = "worker.mjs"
 compatibility_date = "2026-12-28"
 workers_dev = true
