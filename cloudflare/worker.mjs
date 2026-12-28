@@ -31,6 +31,7 @@ async function exchangeCode(code, env) {
   exchangeUrl.search = new URLSearchParams({
     client_id: env.META_APP_ID,
     client_secret: env.META_APP_SECRET,
+    redirect_uri: redirectUri(env),
     code
   });
   const result = await fetch(exchangeUrl);
