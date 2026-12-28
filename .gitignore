@@ -1,6 +1,7 @@
 node_modules/
 build/
 .env
+studio/.env.local
 *.mp4
 *.wav
 

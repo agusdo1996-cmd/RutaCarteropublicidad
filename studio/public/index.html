@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#19232d">
+  <title>RutaCartero Studio</title>
+  <style>
+    :root{--ink:#19232d;--muted:#65727d;--paper:#f4f6f4;--teal:#138b86;--yellow:#ffc847;--line:#e1e7e4}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+    header{background:var(--ink);color:white;padding:18px max(22px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;align-items:center}
+    .brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:19px}.logo{background:var(--yellow);color:var(--ink);border-radius:11px;padding:6px 12px}
+    .local{font-size:12px;color:#d5dddf;border:1px solid #52616b;border-radius:99px;padding:5px 10px}main{max-width:1120px;margin:30px auto;padding:0 20px 40px}
+    .hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:24px}.eyebrow{font-size:12px;font-weight:800;color:var(--teal);letter-spacing:.1em;text-transform:uppercase}
+    h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.03em;margin:7px 0 10px}.intro{color:var(--muted);margin:0;max-width:680px}
+    .buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:5px}button,a.button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:750;cursor:pointer;text-decoration:none}
+    .primary{background:var(--teal);color:white}.secondary{background:#eef2f1;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:wait}
+    .grid{display:grid;grid-template-columns:1.55fr .85fr;gap:16px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 14px #19232d08}
+    .row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}h2{font-size:17px;margin:0 0 5px}.sub{font-size:13px;color:var(--muted);margin:0}
+    .job,.caption{background:#f4f7f5;border-radius:10px;padding:12px;margin-top:14px;color:var(--muted);font-size:13px;white-space:pre-wrap}
+    .caption textarea{display:block;width:100%;min-height:150px;resize:vertical;border:0;background:transparent;color:var(--ink);font:inherit;outline:none}.caption-count{text-align:right;font-size:11px;color:var(--muted)}
+    .player{display:none;width:100%;max-height:610px;background:#101820;border-radius:10px;margin-top:14px}.player.on{display:block}.list{display:grid;gap:8px;margin-top:12px;max-height:270px;overflow:auto}
+    .asset{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}.asset.selected{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+    .asset strong{font-size:13px;overflow-wrap:anywhere}.asset small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.asset button{padding:6px 10px;font-size:12px}
+    .empty{border:1px dashed #cbd5d2;border-radius:10px;color:var(--muted);padding:15px;text-align:center;font-size:13px}
+    .status{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-top:9px}.status strong{font-size:13px;display:block}.status span{font-size:12px;color:var(--muted)}
+    .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yellow);margin-right:7px}.dot.good{background:#31a66a}.note{background:#fff8e6;border:1px solid #f0e2b4;color:#5f4c1f;border-radius:10px;padding:11px;margin-top:12px;font-size:12px}
+    .actions{margin-top:11px}.publish-result{font-size:12px;margin-top:9px;color:var(--muted);overflow-wrap:anywhere}.publish-result a{color:var(--teal);font-weight:700}
+    @media(max-width:760px){main{margin:18px auto;padding:0 14px 30px}.hero{display:block}.grid{grid-template-columns:1fr}.buttons{margin-top:15px}header{padding:14px}.local{font-size:10px}}
+  </style>
+</head>
+<body>
+  <header><div class="brand"><span class="logo">R</span>RutaCartero Studio</div><span class="local">Panel local · Buenos Aires</span></header>
+  <main>
+    <section class="hero">
+      <div><div class="eyebrow">Estudio de contenido</div><h1>Un lugar para crear tus reels</h1><p class="intro">Generá videos con el flujo que ya tiene RutaCartero, revisalos y prepará su descripción desde esta computadora.</p></div>
+      <div class="buttons"><button class="primary" id="generate">✦ Generar video de hoy</button><a class="button secondary" href="https://business.facebook.com/" target="_blank" rel="noreferrer">Abrir Meta ↗</a></div>
+    </section>
+    <div class="grid">
+      <section class="card">
+        <div class="row"><div><h2>Videos</h2><p class="sub">Elegí y previsualizá un clip antes de publicarlo.</p></div><button class="secondary" id="refresh">Actualizar</button></div>
+        <div id="job" class="job">Preparado para generar.</div><video id="player" class="player" controls playsinline></video><div id="name" class="sub"></div>
+        <div id="videos" class="list"><div class="empty">Buscando videos…</div></div>
+      </section>
+      <aside class="card">
+        <h2>Descripción del Reel</h2><p class="sub">Podés editarla antes de publicar.</p>
+        <div class="caption"><textarea id="captionInput" maxlength="2200" placeholder="La descripción aparecerá cuando haya una ficha generada."></textarea><div class="caption-count" id="captionCount">0 / 2200</div></div>
+        <div class="actions"><button id="copy" class="secondary" disabled>Copiar descripción</button></div><p class="sub" id="info" style="margin-top:9px"></p>
+        <h2 style="margin-top:22px">Canales</h2>
+        <div class="status"><strong><i class="dot" id="instagramDot"></i><span id="instagramName">Instagram · Meta</span></strong><span id="instagramMessage">Comprobando conexión…</span><div class="actions"><button id="publish" class="primary" disabled>Publicar Reel en Instagram</button></div><div id="publishResult" class="publish-result" aria-live="polite"></div></div>
+        <div class="status"><strong><i class="dot"></i>TikTok</strong><span>Pendiente de una integración oficial y permisos de publicación.</span></div>
+        <div class="status"><strong><i class="dot"></i>X</strong><span>Pendiente de una integración oficial y permisos de publicación.</span></div>
+        <div class="note">La publicación se envía solo cuando elegís un video y confirmás el botón. Los Reels se mandan directamente a Meta desde esta computadora.</div>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const $=id=>document.getElementById(id),list=$("videos"),player=$("player"),jobEl=$("job"),captionInput=$("captionInput"),copy=$("copy"),generate=$("generate"),publish=$("publish");
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    let selectedFile=null,selectedName="",instagramConnected=false,publishBusy=false;
+    function updateCaptionCount(){$("captionCount").textContent=[...captionInput.value].length+" / 2200";copy.disabled=!captionInput.value.trim()}
+    function updatePublishButton(){publish.disabled=!selectedFile||!instagramConnected||publishBusy}
+    async function loadVideos(){try{const r=await fetch("/api/videos"),d=await r.json();if(!r.ok||!Array.isArray(d.videos))throw Error();if(!d.videos.length){list.innerHTML='<div class="empty">Todavía no hay videos.</div>';return}list.innerHTML=d.videos.map(v=>'<div class="asset"><div><strong>'+esc(v.name)+'</strong><small>'+new Date(v.updatedAt).toLocaleString("es-AR")+' · '+(v.size/1048576).toFixed(1)+' MB</small></div><button class="secondary" data-file="'+encodeURIComponent(v.id)+'" data-name="'+esc(v.name)+'">Ver</button></div>').join("");list.querySelectorAll("[data-file]").forEach(b=>b.onclick=()=>{selectedFile=decodeURIComponent(b.dataset.file);selectedName=b.dataset.name||"el video elegido";list.querySelectorAll(".asset").forEach(x=>x.classList.remove("selected"));b.closest(".asset").classList.add("selected");player.src="/media?file="+b.dataset.file;player.classList.add("on");$("name").textContent=selectedName;player.load();$("publishResult").textContent="";updatePublishButton()})}catch{list.innerHTML='<div class="empty">No se pudieron cargar los videos.</div>'}}
+    async function loadBrief(){try{const r=await fetch("/api/brief");if(!r.ok)throw Error();const d=await r.json();captionInput.value=d.caption||"";$("info").textContent=(d.date?"Fecha: "+d.date+" · ":"")+(d.topic?"Tema: "+d.topic:"")}catch{captionInput.value="";$("info").textContent="Todavía no hay una descripción generada."}updateCaptionCount()}
+    async function loadInstagramStatus(){try{const r=await fetch("/api/instagram/status"),d=await r.json();instagramConnected=Boolean(r.ok&&d.connected&&(d.accounts||[]).some(a=>String(a.username).toLowerCase()==="rutacartero"));$("instagramDot").classList.toggle("good",instagramConnected);$("instagramName").textContent=instagramConnected?"Instagram · @rutacartero":"Instagram · Meta";$("instagramMessage").textContent=instagramConnected?"Conectado. Elegí un video para habilitar la publicación.":"No se pudo verificar la conexión. Revisá la clave local y actualizá el panel."}catch{instagramConnected=false;$("instagramMessage").textContent="No se pudo consultar la conexión de Instagram."}updatePublishButton()}
+    async function poll(){try{const d=await(await fetch("/api/job")).json(),j=d.job;if(j.status==="running"){jobEl.textContent="Generando… "+j.log;generate.disabled=true;setTimeout(poll,1800);return}generate.disabled=false;if(j.status==="completed"){jobEl.textContent="Video generado.";await loadVideos();await loadBrief()}else if(j.status==="failed"){jobEl.textContent="Falló la generación: "+j.log}else jobEl.textContent="Preparado para generar."}catch{generate.disabled=false}}
+    generate.onclick=async()=>{generate.disabled=true;jobEl.textContent="Iniciando…";try{const r=await fetch("/api/generate",{method:"POST"}),d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo iniciar");await poll()}catch(e){generate.disabled=false;jobEl.textContent=e.message}};
+    publish.onclick=async()=>{if(!selectedFile||!instagramConnected||publishBusy)return;const caption=captionInput.value.trim();if(!window.confirm('¿Publicar “'+selectedName+'” ahora en Instagram @rutacartero?\n\nLa descripción revisada se enviará junto con el Reel.'))return;publishBusy=true;updatePublishButton();$("publishResult").textContent="Enviando el Reel a Meta…";try{const r=await fetch("/api/instagram/publish",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:selectedFile,caption})}),d=await r.json();if(r.status===202){$("publishResult").textContent=d.error||"Meta sigue procesando el video; todavía no se publicó.";return}if(!r.ok||!d.ok)throw Error(d.error||"No se pudo publicar el Reel.");jobEl.textContent="Reel publicado en Instagram.";$("publishResult").innerHTML='Publicado en @'+esc(d.account)+'. '+(d.permalink?'<a href="'+esc(d.permalink)+'" target="_blank" rel="noreferrer">Ver Reel ↗</a>':'')}catch(e){$("publishResult").textContent=e.message}finally{publishBusy=false;updatePublishButton()}};
+    $("refresh").onclick=async()=>{await loadVideos();await loadBrief();await loadInstagramStatus();await poll()};captionInput.addEventListener("input",updateCaptionCount);copy.onclick=async()=>{await navigator.clipboard.writeText(captionInput.value);copy.textContent="Copiada";setTimeout(()=>copy.textContent="Copiar descripción",1400)};
+    loadVideos();loadBrief();loadInstagramStatus();poll();
+  </script>
+</body>
+</html>
