@@ -34,6 +34,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Instalar FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-liberation
       - name: Instalar dependencias
         run: npm ci
       - name: Generar video y publicar en Instagram
